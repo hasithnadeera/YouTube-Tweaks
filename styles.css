@@ -105,6 +105,11 @@ ytd-app[is-dark-theme_="false"] #yt-speed-controller .ysc-label {
 /* Home page / Search shelves */
 body.ysc-hide-shorts ytd-rich-shelf-renderer[is-shorts],
 body.ysc-hide-shorts ytd-reel-shelf-renderer,
+/* Search results grid shelf (a generic container, so it needs the Shorts link) */
+body.ysc-hide-shorts grid-shelf-view-model:has(a[href^="/shorts"]),
+/* Shorts cards anywhere else, including their view count and menu */
+body.ysc-hide-shorts ytm-shorts-lockup-view-model,
+body.ysc-hide-shorts ytm-shorts-lockup-view-model-v2,
 /* Sidebar links */
 body.ysc-hide-shorts ytd-guide-entry-renderer a[title="Shorts"],
 body.ysc-hide-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],

@@ -64,6 +64,7 @@ const GENERIC_ITEM_TAGS = [
   'ytd-playlist-video-renderer',
   'ytd-reel-shelf-renderer',
   'ytd-horizontal-card-list-renderer',
+  'grid-shelf-view-model',
   'yt-lockup-view-model'
 ];
 // Components that only appear for the hidden feature, so they are safe :has() anchors.
@@ -252,6 +253,18 @@ for (const bodyClass of GUARDED_CLASSES) {
   }
 }
 
+// e1b. Search puts Shorts in a generic grid shelf. Hiding only the /shorts links inside it
+// leaves the heading, view counts and menus behind, so the whole shelf must be hidden.
+check('Shorts search shelf', () => {
+  const shelf = extractSelectors(stylesCss, 'ysc-hide-shorts').filter((s) => s.includes('grid-shelf-view-model'));
+  assert(shelf.length > 0, 'styles.css does not hide the Shorts grid-shelf-view-model');
+  for (const sel of shelf) {
+    const problems = selectorProblems(sel);
+    assert.equal(problems.length, 0, problems.join('; '));
+    assert(sel.includes('a[href^="/shorts"]'), 'the grid shelf must be anchored to a Shorts link');
+  }
+});
+
 // e2. The guard itself must keep rejecting known-bad rules and accepting known-good ones.
 const MUST_REJECT = [
   'body.ysc-hide-feed-clutter ytd-rich-item-renderer',
@@ -266,6 +279,7 @@ const MUST_REJECT = [
   'body.ysc-hide-feed-clutter ytd-compact-video-renderer',
   'body.ysc-hide-feed-clutter ytd-shelf-renderer:has(#title)',
   'body.ysc-hide-feed-clutter ytd-rich-grid-row',
+  'body.ysc-hide-shorts grid-shelf-view-model',
   'body.ysc-hide-playables ytd-item-section-renderer:has(a[href^="/playables"])',
   'body.ysc-hide-playables ytd-video-renderer:has(a)',
   'body.ysc-hide-playables ytd-rich-grid-renderer'
