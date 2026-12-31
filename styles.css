@@ -1,180 +1,62 @@
-/* ===== YouTube Tweaks - Injected Styles ===== */
+/* TubeTune on YouTube. Each setting toggles a body class: hide_shorts -> ysc-hide-shorts. */
 
-#yt-speed-controller {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  margin-left: auto; /* push to right if not using space-between */
-  font-family: 'Roboto', 'YouTube Sans', sans-serif;
-  flex-wrap: nowrap;
-}
+/* ─── Hiding ────────────────────────────────────────────────────────────
+   Every rule is tied to a link target or to a component that only exists for
+   the hidden thing, never to a container that can hold ordinary videos.
+   tools/check-settings.js enforces this. */
 
-#yt-speed-controller .ysc-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #aaa;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-right: 4px;
-  user-select: none;
-}
-
-#yt-speed-controller .ysc-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  color: #e0e0e0;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  cursor: pointer;
-  outline: none;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
-  letter-spacing: 0.02em;
-  user-select: none;
-  white-space: nowrap;
-}
-
-#yt-speed-controller .ysc-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #fff;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-#yt-speed-controller .ysc-btn:active {
-  transform: translateY(0px) scale(0.97);
-  box-shadow: none;
-}
-
-#yt-speed-controller .ysc-btn.ysc-active {
-  background: #ff0000;
-  border-color: #ff0000;
-  color: #fff;
-  box-shadow: 0 0 12px rgba(255, 0, 0, 0.45);
-}
-
-#yt-speed-controller .ysc-btn.ysc-active:hover {
-  background: #e60000;
-  border-color: #e60000;
-  box-shadow: 0 2px 14px rgba(255, 0, 0, 0.55);
-}
-
-/* Light mode overrides */
-html[dark="false"] #yt-speed-controller .ysc-btn,
-ytd-app[is-dark-theme_="false"] #yt-speed-controller .ysc-btn {
-  color: #333;
-  background: rgba(0, 0, 0, 0.06);
-  border-color: rgba(0, 0, 0, 0.14);
-}
-
-html[dark="false"] #yt-speed-controller .ysc-btn:hover,
-ytd-app[is-dark-theme_="false"] #yt-speed-controller .ysc-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-  color: #000;
-}
-
-html[dark="false"] #yt-speed-controller .ysc-label,
-ytd-app[is-dark-theme_="false"] #yt-speed-controller .ysc-label {
-  color: #666;
-}
-
-/* Fade-in animation when injected */
-@keyframes ysc-fadein {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-#yt-speed-controller {
-  animation: ysc-fadein 0.25s ease forwards;
-}
-
-/* ==========================================================================
-   Distraction-Free Features
-   ========================================================================== */
-
-/* 1. Hide YouTube Shorts Globally */
-
-/* Home page / Search shelves */
+/* Shorts: shelves, cards with their view counts and menus, sidebar links and tabs */
 body.ysc-hide-shorts ytd-rich-shelf-renderer[is-shorts],
 body.ysc-hide-shorts ytd-reel-shelf-renderer,
-/* Search results grid shelf (a generic container, so it needs the Shorts link) */
 body.ysc-hide-shorts grid-shelf-view-model:has(a[href^="/shorts"]),
-/* Shorts cards anywhere else, including their view count and menu */
 body.ysc-hide-shorts ytm-shorts-lockup-view-model,
 body.ysc-hide-shorts ytm-shorts-lockup-view-model-v2,
-/* Sidebar links */
 body.ysc-hide-shorts ytd-guide-entry-renderer a[title="Shorts"],
 body.ysc-hide-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
-/* Navigation Tabs */
 body.ysc-hide-shorts ytd-tabbed-page-header ytd-tab[title="Shorts"],
 body.ysc-hide-shorts yt-tab-shape[tab-title="Shorts"],
-/* General shorts links/containers */
 body.ysc-hide-shorts a[href^="/shorts"],
-body.ysc-hide-shorts ytd-thumbnail[is-shorts]
-{
+body.ysc-hide-shorts ytd-thumbnail[is-shorts] {
   display: none !important;
 }
 
-/* 1b. Hide YouTube Playables (best-effort; every selector is anchored to a
-   playables link or a game-specific component, never to a feed container) */
+/* Playables (YouTube games) */
 body.ysc-hide-playables ytd-rich-section-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-rich-shelf-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-rich-item-renderer:has(a[href^="/playables"]),
-/* Sidebar */
 body.ysc-hide-playables ytd-guide-entry-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-mini-guide-entry-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-mini-guide-entry-renderer[aria-label="Playables"],
-/* Search game shelves and results, watch-next */
 body.ysc-hide-playables ytd-shelf-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-video-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-compact-video-renderer:has(a[href^="/playables"]),
 body.ysc-hide-playables yt-lockup-view-model:has(a[href^="/playables"]),
 body.ysc-hide-playables ytd-mini-game-card-view-model,
-/* General playables links (fallback, as with Shorts) */
 body.ysc-hide-playables a[href^="/playables"],
-body.ysc-hide-playables a[href*="youtube.com/playables"]
-{
-  display: none !important;
-}
-
-/* 1b2. Hide end screens and info cards (player overlays only) */
-body.ysc-hide-end-screens .ytp-ce-element,
-body.ysc-hide-end-screens .ytp-ce-shadow,
-body.ysc-hide-end-screens .ytp-cards-teaser,
-body.ysc-hide-end-screens .ytp-cards-button,
-body.ysc-hide-end-screens .ytp-suggested-action,
-body.ysc-hide-end-screens .iv-branding,
-body.ysc-hide-end-screens .ytp-endscreen-content
-{
-  display: none !important;
-}
-
-/* Extra game suggestions: shelves and watch-next items built around a game card */
+body.ysc-hide-playables a[href*="youtube.com/playables"],
 body.ysc-hide-playables ytd-rich-section-renderer:has(ytd-mini-game-card-view-model),
 body.ysc-hide-playables ytd-rich-shelf-renderer:has(ytd-mini-game-card-view-model),
 body.ysc-hide-playables ytd-rich-item-renderer:has(ytd-mini-game-card-view-model),
 body.ysc-hide-playables ytd-compact-video-renderer:has(a[href*="/playables/"]),
 body.ysc-hide-playables yt-lockup-view-model:has(a[href*="/playables/"]),
 body.ysc-hide-playables ytd-reel-shelf-renderer:has(a[href*="/playables"]),
-body.ysc-hide-playables ytd-horizontal-card-list-renderer:has(a[href*="/playables"])
-{
+body.ysc-hide-playables ytd-horizontal-card-list-renderer:has(a[href*="/playables"]) {
   display: none !important;
 }
 
-/* 1c. Home feed cleanup (best-effort; every selector is anchored to a link target
-   or a component that only exists for the hidden thing, never to a feed container).
-   Mix signals are only "start_radio=1" and the "list=RD" prefix. The substring
-   a[href*="list=RD"] cannot match a user playlist ("list=PL..."), so playlists stay
-   visible. Never use a bare list= match here. */
+/* End screens and info cards (player overlays only) */
+body.ysc-hide-end-screens .ytp-ce-element,
+body.ysc-hide-end-screens .ytp-ce-shadow,
+body.ysc-hide-end-screens .ytp-cards-teaser,
+body.ysc-hide-end-screens .ytp-cards-button,
+body.ysc-hide-end-screens .ytp-suggested-action,
+body.ysc-hide-end-screens .iv-branding,
+body.ysc-hide-end-screens .ytp-endscreen-content {
+  display: none !important;
+}
 
+/* Home feed cleanup. "start_radio=1" and "list=RD" only match Mixes. Never use a bare
+   "list=": it would also hide the viewer's own playlists. */
 /* News, topical and posts shelves */
 body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/news_destination"]),
 body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/trending"]),
@@ -200,350 +82,288 @@ body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(ytd-statement-banner-re
 body.ysc-hide-feed-clutter ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
 body.ysc-hide-feed-clutter ytd-ad-slot-renderer,
 body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/storefront"]),
-body.ysc-hide-feed-clutter ytd-rich-shelf-renderer:has(a[href^="/feed/storefront"])
-{
+body.ysc-hide-feed-clutter ytd-rich-shelf-renderer:has(a[href^="/feed/storefront"]) {
   display: none !important;
 }
 
-/* 2. Hide All Action Buttons Except "Save" */
-
-/* Hide all top-level buttons (Like, Dislike, Share, Clip, Download) */
-body.ysc-hide-actions #top-level-buttons-computed > * {
-  display: none !important;
-}
-
-/* Hide overflow buttons (often visible when screen is small) */
-body.ysc-hide-actions #flexible-item-buttons > * {
-  display: none !important;
-}
-
-/* Hide the More Actions (3 dots) menu button entirely */
+/* Comments */
+body.ysc-hide-comments ytd-comments#comments,
+body.ysc-hide-comments #comments.ytd-watch-flexy,
+/* Notification bell */
+body.ysc-hide-notifications ytd-masthead ytd-notification-topbar-button-renderer,
+body.ysc-hide-notifications ytd-masthead #notification-button,
+body.ysc-hide-notifications ytd-masthead #buttons > *:has(button[aria-label*="Notification" i]),
+/* Every action under the video, and the "More actions" menu */
+body.ysc-hide-actions #top-level-buttons-computed > *,
+body.ysc-hide-actions #flexible-item-buttons > *,
 body.ysc-hide-actions ytd-menu-renderer yt-icon-button#button[aria-label="More actions"],
-body.ysc-hide-actions ytd-menu-renderer button[aria-label="More actions"] {
+body.ysc-hide-actions ytd-menu-renderer button[aria-label="More actions"],
+/* Create, replaced by the Insights button */
+[data-ysc-hidden-create],
+body.ysc-studio-analytics-shortcut ytd-masthead #buttons :is(ytd-button-renderer, yt-button-shape, button-view-model):has([aria-label="Create"]),
+body.ysc-studio-analytics-shortcut ytd-masthead #end button[aria-label="Create"] {
   display: none !important;
 }
 
-/* Specifically un-hide the Save button */
+/* ...except Save, found by its label or its icon */
 body.ysc-hide-actions #top-level-buttons-computed > *:has(button[aria-label*="Save" i]),
-body.ysc-hide-actions #top-level-buttons-computed > *:has(button[aria-label*="keep" i]), /* "Keep" sometimes used instead of Save */
-body.ysc-hide-actions #top-level-buttons-computed > *:has(path[d^="M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v1h12V7z"]), /* Generic matching for save icon path just in case */
+body.ysc-hide-actions #top-level-buttons-computed > *:has(button[aria-label*="keep" i]),
+body.ysc-hide-actions #top-level-buttons-computed > *:has(path[d^="M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v1h12V7z"]),
 body.ysc-hide-actions #flexible-item-buttons > *:has(button[aria-label*="Save" i]) {
   display: flex !important;
 }
 
-/* 3. Remove Suggested Videos & Center Player */
+/* ─── Centered player ─────────────────────────────────────────────────── */
 
-/* Hide the secondary sidebar completely */
 body.ysc-center-player #secondary,
 body.ysc-center-player #secondary-inner,
 body.ysc-center-player ytd-watch-next-secondary-results-renderer {
   display: none !important;
-  width: 0 !important;
-  min-width: 0 !important;
 }
 
-/* Keep one document-level vertical scroller in centered-player mode. */
+/* YouTube writes a two-column width onto the page. Without the suggestions that is too
+   wide, so override it. `clip` cuts the overflow without creating nested scrollbars. */
 html:has(body.ysc-center-player) {
   overflow-x: clip !important;
-  /* Reserve the scrollbar's space so its appearing/disappearing never
-     changes the page width and shifts the centered player. */
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable; /* a scrollbar appearing must not shift the player */
 }
 
-/* Clip only the horizontal axis without creating nested vertical scrollers. */
 body.ysc-center-player ytd-watch-flexy,
-body.ysc-center-player ytd-page-manager,
 body.ysc-center-player #page-manager {
   overflow-x: clip !important;
   overflow-y: visible !important;
 }
 
-/* Center the primary column */
+body.ysc-center-player ytd-watch-flexy,
 body.ysc-center-player ytd-watch-flexy #columns {
+  --ytd-watch-flexy-sidebar-width: 0px !important;
   justify-content: center !important;
+  box-sizing: border-box !important;
   width: 100% !important;
   max-width: 100% !important;
-  box-sizing: border-box !important;
 }
 
 body.ysc-center-player ytd-watch-flexy #primary {
-  margin-left: auto !important;
-  margin-right: auto !important;
   max-width: 1280px !important;
+  margin-inline: auto !important;
   padding-right: 0 !important;
 }
 
-/* Let the video container expand naturally in the center */
 body.ysc-center-player #player-container-outer {
   max-width: 100% !important;
 }
 
-/* ==========================================================================
-   Sponsor Skip
-   ========================================================================== */
+/* ─── Buttons ───────────────────────────────────────────────────────────
+   One look for everything TubeTune adds. YouTube renames its own color variables, so
+   these are ours; html[dark] is how YouTube marks dark mode. */
 
-/* 1. Progress-bar markers */
+html {
+  --ysc-ink: #0f0f0f;
+  --ysc-ink-soft: #606060;
+  --ysc-ink-inverse: #fff;
+  --ysc-chip: rgba(0, 0, 0, 0.05);
+  --ysc-chip-hover: rgba(0, 0, 0, 0.1);
+  --ysc-panel: #fff;
+}
+
+html[dark] {
+  --ysc-ink: #f1f1f1;
+  --ysc-ink-soft: #aaa;
+  --ysc-ink-inverse: #0f0f0f;
+  --ysc-chip: rgba(255, 255, 255, 0.1);
+  --ysc-chip-hover: rgba(255, 255, 255, 0.2);
+  --ysc-panel: #282828;
+}
+
+.ysc-btn,
+#ysc-insights-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ysc-ink);
+  font: 500 13px/1 "Roboto", "Arial", sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .ysc-btn:hover,
+  #ysc-insights-btn:hover {
+    background: var(--ysc-chip-hover);
+  }
+}
+
+.ysc-btn:focus-visible,
+#ysc-insights-btn:focus-visible,
+#ysc-info-chip:focus-visible {
+  outline: 2px solid var(--ysc-ink);
+  outline-offset: 2px;
+}
+
+/* Speed bar, at the end of the title row */
+ytd-watch-metadata #title:has(> #ysc-speed),
+#info-contents .title:has(> #ysc-speed) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#ysc-speed {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: var(--ysc-chip);
+}
+
+#ysc-speed .ysc-active,
+#ysc-speed .ysc-active:hover {
+  background: var(--ysc-ink);
+  color: var(--ysc-ink-inverse);
+}
+
+/* Insights button in the top bar */
+#ysc-insights-btn {
+  flex-shrink: 0;
+  gap: 6px;
+  height: 36px;
+  margin-right: 8px;
+  padding: 0 14px 0 10px;
+  border-radius: 18px;
+  background: var(--ysc-chip);
+  font-size: 14px;
+}
+
+/* ─── Sponsor markers and message ─────────────────────────────────────── */
 
 #ysc-sponsor-bar {
   position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  height: 100%; /* narrowed by syncMarkerHeight() to the visible track height */
+  inset: 50% 0 auto;
+  height: 100%; /* content.js matches it to the visible line */
   transform: translateY(-50%);
-  pointer-events: none; /* never interfere with scrubbing or hover previews */
-  z-index: 30;          /* above .ytp-play-progress, below the scrubber handle */
+  pointer-events: none;
+  z-index: 30; /* above the played part, below the scrubber handle */
 }
 
-#ysc-sponsor-bar .ysc-sponsor-marker {
+.ysc-sponsor-marker {
   position: absolute;
-  top: 0;
   height: 100%;
-  background: #00d400; /* SponsorBlock green - readable over YouTube's red bar */
+  background: #00d400; /* SponsorBlock's own green */
 }
-
-/* 2. Skip toast */
-
-/* Mirrors the speed controller's pill language: same radius, hover lift and
-   glow, so the two injected UIs read as one extension. */
 
 #ysc-sponsor-toast {
   position: absolute;
   right: 12px;
-  bottom: 70px; /* clears the progress bar and the bottom control chrome */
-  z-index: 62;  /* above .ytp-chrome-bottom */
+  bottom: 70px; /* clears the player controls */
+  z-index: 62;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 60%;
-  padding: 5px 6px 5px 14px;
-  border-radius: 22px;
-  background: rgba(15, 15, 15, 0.5);
-  /* Heavier blur carries the legibility the opacity no longer does */
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  font-family: 'Roboto', 'YouTube Sans', sans-serif;
-  font-size: 13px;
-  line-height: 1;
+  padding: 4px 4px 4px 16px;
+  border-radius: 20px;
+  background: rgba(15, 15, 15, 0.8);
+  backdrop-filter: blur(12px);
   color: #f1f1f1;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); /* keeps text readable on bright video */
-  user-select: none;
-  cursor: default;
-  animation: ysc-toast-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  font: 500 13px/1 "Roboto", "Arial", sans-serif;
+  white-space: nowrap;
+  animation: ysc-toast 0.2s ease-out;
 }
 
-/* Fullscreen chrome is taller - lift the toast clear of it */
 #movie_player.ytp-fullscreen #ysc-sponsor-toast {
   bottom: 96px;
 }
 
-#ysc-sponsor-toast .ysc-toast-text {
-  white-space: nowrap;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: #e8e8e8;
+#ysc-sponsor-toast.ysc-toast-out {
+  animation: ysc-toast 0.2s ease-in reverse forwards;
 }
 
-/* Countdown numeral - tabular so 3>2>1 doesn't shuffle the pill's width */
-#ysc-sponsor-toast .ysc-toast-count {
+.ysc-toast-count {
   min-width: 12px;
   margin-left: -3px;
+  color: #00d400;
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  color: #00d400;
 }
 
-#ysc-sponsor-toast .ysc-toast-count[hidden] {
+.ysc-toast-count:empty {
   display: none;
 }
 
-/* Each number lands bright and fades away as its second runs out - no scale,
-   opacity only. `forwards` holds the dimmed end state, so a paused video
-   leaves the digit faint rather than snapping back to full. It settles at 0.3
-   rather than 0 so the number never actually disappears. */
-#ysc-sponsor-toast .ysc-toast-count.ysc-count-tick {
+/* Each number fades as its second runs out, and stays faint while the video is paused. */
+.ysc-count-tick {
   animation: ysc-count-tick 0.85s ease-out forwards;
 }
 
-@keyframes ysc-count-tick {
-  0%   { opacity: 1; }
-  100% { opacity: 0.3; }
-}
-
 #ysc-sponsor-toast .ysc-toast-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 14px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #e0e0e0;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
 }
 
 #ysc-sponsor-toast .ysc-toast-btn:hover {
-  background: #00d400;
-  border-color: #00d400;
-  color: #fff;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 14px rgba(0, 212, 0, 0.5);
+  background: rgba(255, 255, 255, 0.28);
 }
 
-#ysc-sponsor-toast .ysc-toast-btn:active {
-  transform: translateY(0) scale(0.97);
-  box-shadow: none;
+#ysc-sponsor-toast .ysc-toast-btn:focus-visible {
+  outline-color: #fff;
 }
 
-#ysc-sponsor-toast.ysc-toast-out {
-  animation: ysc-toast-out 0.18s ease forwards;
+@keyframes ysc-toast {
+  from { opacity: 0; }
 }
 
-@keyframes ysc-toast-in {
-  from { opacity: 0; transform: translateX(16px); }
-  to   { opacity: 1; transform: translateX(0); }
+@keyframes ysc-count-tick {
+  to { opacity: 0.3; }
 }
 
-@keyframes ysc-toast-out {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ysc-toast {
+    from { opacity: 0; transform: translateX(16px); }
+  }
 }
 
-/* ==========================================================================
-   Watch analytics shortcut (replaces Create)
-   ========================================================================== */
+/* ─── Compact description ─────────────────────────────────────────────── */
 
-body.ysc-studio-analytics-shortcut [data-ysc-hidden-create] {
-  display: none !important;
-}
-
-/* Extra Create matchers when YouTube's DOM shifts */
-body.ysc-studio-analytics-shortcut ytd-masthead #buttons ytd-button-renderer:has([aria-label="Create"]),
-body.ysc-studio-analytics-shortcut ytd-masthead #buttons yt-button-shape:has([aria-label="Create"]),
-body.ysc-studio-analytics-shortcut ytd-masthead #buttons button-view-model:has([aria-label="Create"]),
-body.ysc-studio-analytics-shortcut ytd-masthead #end button[aria-label="Create"],
-body.ysc-studio-analytics-shortcut ytd-masthead #buttons button[aria-label="Create"] {
-  display: none !important;
-}
-
-#ysc-studio-analytics-btn.ysc-studio-analytics-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  min-width: 36px;
-  padding: 0 14px;
-  margin: 0 8px 0 0;
-  border-radius: 18px;
-  text-decoration: none !important;
-  font-family: 'Roboto', 'YouTube Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 36px;
-  color: #042f2e !important;
-  background: #5eead4 !important;
-  border: none !important;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  visibility: visible !important;
-  opacity: 1 !important;
-  position: relative;
-  z-index: 1000;
-  cursor: pointer;
-  pointer-events: auto !important;
-  transition: background 0.15s ease, transform 0.1s ease;
-}
-
-#ysc-studio-analytics-btn.ysc-studio-analytics-btn:hover {
-  background: #2dd4bf !important;
-}
-
-#ysc-studio-analytics-btn.ysc-studio-analytics-btn:active {
-  transform: scale(0.97);
-}
-
-#ysc-studio-analytics-btn .ysc-studio-analytics-label {
-  line-height: 1;
-  white-space: nowrap;
-  color: inherit !important;
-}
-
-#ysc-studio-analytics-btn svg {
-  display: block;
-  flex-shrink: 0;
-  fill: currentColor;
-}
-
-/* Hide comments under the video */
-body.ysc-hide-comments ytd-comments#comments,
-body.ysc-hide-comments #comments.ytd-watch-flexy {
-  display: none !important;
-}
-
-/* Compact description: views and date sit next to Save, the description
-   box is hidden and opens as a panel while the label is hovered. */
 #ysc-info-chip {
-  display: none;
-}
-
-body.ysc-compact-desc #ysc-info-chip {
-  display: block;
   margin-top: 2px;
-  color: var(--yt-spec-text-secondary, #aaa);
-  font-family: "Roboto", "Arial", sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
+  border-radius: 4px;
+  color: var(--ysc-ink-soft);
+  font: 400 12px/18px "Roboto", "Arial", sans-serif;
   white-space: pre;
   cursor: default;
 }
 
-body.ysc-compact-desc #ysc-info-chip:hover,
-body.ysc-compact-desc.ysc-desc-open #ysc-info-chip {
-  color: var(--yt-spec-text-primary, #f1f1f1);
+#ysc-info-chip:hover,
+body.ysc-desc-open #ysc-info-chip {
+  color: var(--ysc-ink);
 }
 
-body.ysc-compact-desc ytd-watch-metadata {
+body.ysc-compact-description ytd-watch-metadata {
   position: relative;
 }
 
-body.ysc-compact-desc ytd-watch-metadata #description {
+/* The line with views and date would repeat the label. */
+body.ysc-compact-description ytd-watch-metadata #description,
+body.ysc-compact-description ytd-watch-metadata #description #info-container {
   display: none !important;
 }
 
-body.ysc-compact-desc.ysc-desc-open ytd-watch-metadata #description {
+body.ysc-compact-description.ysc-desc-open ytd-watch-metadata #description {
   display: block !important;
   position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  inset: 100% 0 auto;
   z-index: 50;
   margin-top: 8px;
-  background: var(--yt-spec-menu-background, #282828) !important;
+  background: var(--ysc-panel) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-}
-
-/* The views/date line inside the box would repeat the label. */
-body.ysc-compact-desc ytd-watch-metadata #description #info-container {
-  display: none !important;
-}
-
-/* Hide the notification bell in the top bar */
-body.ysc-hide-notifications ytd-masthead ytd-notification-topbar-button-renderer,
-body.ysc-hide-notifications ytd-masthead #notification-button,
-body.ysc-hide-notifications ytd-masthead #buttons > *:has(> * button[aria-label*="Notification" i]),
-body.ysc-hide-notifications ytd-masthead #buttons > *:has(button[aria-label*="Notification" i]) {
-  display: none !important;
 }

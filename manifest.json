@@ -17,6 +17,7 @@
         "https://www.youtube.com/*"
       ],
       "js": [
+        "shared/common.js",
         "content.js"
       ],
       "css": [

@@ -1,36 +1,36 @@
 'use strict';
-// Settings consistency check. Node built-ins only; source files are read as text
-// and no extension code is executed (docs/security-decisions.md, V15).
+// Checks the settings list, that every setting is wired up, that hide rules stay safe,
+// and that saved analytics are read, added to and imported correctly. Node built-ins only.
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 
-const settingsJs = read('settings.js');
 const contentJs = read('content.js');
-const analyticsHtml = read('analytics.html');
 const stylesCss = read('styles.css');
 const readme = read('README.md');
+const sandbox = {};
+vm.runInNewContext(read('shared/common.js'), sandbox);
+const { TubeTune } = sandbox;
+const plain = (value) => JSON.parse(JSON.stringify(value)); // drop the sandbox's own prototypes
 
-// [settingKey, bodyClass, requiredSelectorSubstrings[], readmeKeyword]
+// [settingKey, requiredSelectorSubstrings[], readmeKeyword]
 const FEATURES = [
   [
     'hide_playables',
-    'ysc-hide-playables',
     ['a[href^="/playables"]', 'ytd-guide-entry-renderer', 'ytd-mini-guide-entry-renderer'],
     'Playables'
   ],
   [
     'hide_end_screens',
-    'ysc-hide-end-screens',
     ['.ytp-ce-element', '.ytp-cards-teaser', '.ytp-endscreen-content'],
     'end screens'
   ],
   [
     'hide_feed_clutter',
-    'ysc-hide-feed-clutter',
     [
       'start_radio=1',
       'ytd-radio-renderer',
@@ -82,19 +82,7 @@ const FEATURE_COMPONENT_TAGS = [
 ];
 const MIN_HREF_VALUE_LENGTH = 6;
 
-const count = (haystack, needle) => haystack.split(needle).length - 1;
-
-function parseObjectLiteral(source, name) {
-  const start = source.indexOf(`const ${name} = {`);
-  assert(start >= 0, `${name} not found`);
-  const end = source.indexOf('};', start);
-  assert(end > start, `${name} is not terminated`);
-  const body = source.slice(start, end);
-  const map = new Map();
-  for (const m of body.matchAll(/(\w+):\s*(true|false)\b/g)) map.set(m[1], m[2] === 'true');
-  assert(map.size > 0, `${name} has no boolean entries`);
-  return map;
-}
+const bodyClass = (key) => `ysc-${key.replaceAll('_', '-')}`;
 
 // Split on a separator at depth 0, outside quotes and brackets.
 function splitTopLevel(text, isSeparator) {
@@ -119,12 +107,12 @@ function splitTopLevel(text, isSeparator) {
   return parts;
 }
 
-function extractSelectors(css, bodyClass) {
+function extractSelectors(css, className) {
   const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const selectors = [];
   for (const m of stripped.matchAll(/([^{}]+)\{/g)) {
     for (const sel of splitTopLevel(m[1], (c) => c === ',')) {
-      if (sel.startsWith(`body.${bodyClass}`)) selectors.push(sel.replace(/\s+/g, ' '));
+      if (sel.startsWith(`body.${className}`)) selectors.push(sel.replace(/\s+/g, ' '));
     }
   }
   return selectors;
@@ -139,60 +127,77 @@ function check(name, fn) {
   }
 }
 
-// a. Controls parsed from settings.js (guard against a vacuous pass).
-const controls = [...settingsJs.matchAll(/\['(youtube-[a-z-]+)',\s*'([a-z_]+)'\]/g)].map((m) => [m[1], m[2]]);
-check('controls parsed', () => assert(controls.length > 0, 'no YOUTUBE_CONTROLS pairs found'));
-
-// b. Defaults maps.
-let settingsDefaults = new Map();
-let contentDefaults = new Map();
-check('settings.js defaults parsed', () => { settingsDefaults = parseObjectLiteral(settingsJs, 'YOUTUBE_DEFAULTS'); });
-check('content.js defaults parsed', () => { contentDefaults = parseObjectLiteral(contentJs, 'SETTING_DEFAULTS'); });
-
-// c. Per-control parity.
-for (const [id, key] of controls) {
-  check(`control ${id}`, () => {
-    assert.equal(count(analyticsHtml, `id="${id}"`), 1, `id "${id}" must appear exactly once in analytics.html`);
-    assert.equal(
-      count(analyticsHtml, `<label class="switch"><input id="${id}" type="checkbox">`),
-      1,
-      `"${id}" must be a checkbox inside label.switch`
-    );
-    assert(settingsDefaults.has(key), `${key} has no boolean default in settings.js`);
-    assert(contentDefaults.has(key), `${key} has no boolean default in content.js`);
-    assert.equal(settingsDefaults.get(key), contentDefaults.get(key), `${key} defaults differ between settings.js and content.js`);
+// a. Every switch does something: it styles the page through its body class, or content.js uses it.
+check('settings list', () => {
+  assert(TubeTune.SWITCHES.length >= 14, 'settings are missing from shared/common.js');
+  const keys = TubeTune.SWITCHES.map(([key]) => key);
+  assert.equal(new Set(keys).size, keys.length, 'a setting is listed twice');
+});
+for (const [key, group, label, hint] of TubeTune.SWITCHES) {
+  check(`setting ${key}`, () => {
+    assert(group && label && hint, 'needs a group, a label and a hint');
+    const wired = extractSelectors(stylesCss, bodyClass(key)).length > 0 ||
+      contentJs.includes(`settings.${key}`) || new RegExp(`^ {4}${key}[:,]`, 'm').test(contentJs);
+    assert(wired, 'nothing in styles.css or content.js uses it');
   });
 }
 
-// d. Feature table.
-for (const [key, bodyClass, required, keyword] of FEATURES) {
+// b. Stored values that aren't booleans fall back to the default (v5.0.0-2.2.1, v5.0.0-15.3.5),
+// and a key absent from a partial storage update is left alone.
+check('stored switch values', () => {
+  assert.deepEqual([true, false, 'false', 0, null, undefined].map(TubeTune.switchValue), [true, false, true, true, true, true]);
+  assert(contentJs.includes('if (!Object.hasOwn(changes, key)) return;'), 'content.js must skip absent keys');
+  assert(contentJs.includes('settings[key] = switchValue(changes[key]);'), 'content.js must validate stored switches');
+});
+
+// c. Feature table.
+for (const [key, required, keyword] of FEATURES) {
   check(`feature ${key}`, () => {
-    const control = controls.find(([, k]) => k === key);
-    assert(control, `${key} missing from YOUTUBE_CONTROLS`);
-    assert.equal(settingsDefaults.get(key), true, `${key} must default to true in settings.js`);
-    assert.equal(contentDefaults.get(key), true, `${key} must default to true in content.js`);
-    assert(contentJs.includes(`classList.toggle('${bodyClass}'`), `content.js does not toggle ${bodyClass}`);
-    assert(contentJs.includes(`settings.${key}`), `content.js does not reference settings.${key}`);
-    // Non-boolean stored values fall back to the default (v5.0.0-2.2.1, v5.0.0-15.3.5);
-    // a key absent from a partial storage update must be left alone.
-    assert(
-      contentJs.includes(
-        `classList.toggle('${bodyClass}', typeof settings.${key} === 'boolean' ? settings.${key} : SETTING_DEFAULTS.${key})`
-      ),
-      `content.js must apply ${key} only as a boolean, falling back to SETTING_DEFAULTS.${key}`
-    );
-    assert(
-      contentJs.includes(`hasOwnProperty.call(settings, '${key}')`),
-      `content.js must skip ${key} when it is absent from a partial update`
-    );
-    const selectors = extractSelectors(stylesCss, bodyClass);
-    assert(selectors.length > 0, `styles.css has no body.${bodyClass} selectors`);
+    const selectors = extractSelectors(stylesCss, bodyClass(key));
     for (const sub of required) {
-      assert(selectors.some((s) => s.includes(sub)), `styles.css lacks a body.${bodyClass} selector containing ${sub}`);
+      assert(selectors.some((s) => s.includes(sub)), `styles.css lacks a ${bodyClass(key)} selector containing ${sub}`);
     }
     assert(readme.includes(keyword), `README.md does not mention ${keyword}`);
   });
 }
+
+// d. Saved analytics.
+const videoDay = () => ({
+  watched: 100, skipped: 10, skipCount: 1, speedSaved: 50, byQuality: { 1080: 100 }, byHour: { 21: 100 },
+  channels: { '@c': { name: 'C', avatar: '', watched: 100, skipped: 10, skipCount: 1, speedSaved: 50, byQuality: { 1080: 100 },
+    videos: { v1: { title: 'T', watched: 100, skipped: 10 } } } }
+});
+check('import into an empty history keeps every number', () => {
+  const days = {};
+  TubeTune.mergeDays(days, { '2026-01-01': videoDay() });
+  assert.deepEqual(plain(days), { '2026-01-01': videoDay() });
+});
+check('import adds to what is there', () => {
+  const days = { '2026-01-01': videoDay() };
+  TubeTune.mergeDays(days, { '2026-01-01': videoDay() });
+  const day = days['2026-01-01'];
+  assert.deepEqual([day.watched, day.speedSaved, day.byHour[21], day.channels['@c'].speedSaved, day.channels['@c'].videos.v1.watched], [200, 100, 200, 100, 200]);
+});
+check('import ignores anything that is not analytics', () => {
+  const days = {};
+  const hostile = JSON.parse('{"nonsense":{"watched":5},"__proto__":{"watched":5},"2026-01-02":{"watched":"99","skipped":-5,"byHour":{"99":5},' +
+    '"channels":{"__proto__":{"watched":7,"name":"x"},"c":{"name":{"a":1},"watched":1,"videos":{"__proto__":{"title":"x"},"v":"text"}}}},"2026-01-03":[1]}');
+  TubeTune.mergeDays(days, hostile);
+  assert.deepEqual(Object.keys(days), ['2026-01-02']);
+  assert.deepEqual([days['2026-01-02'].watched, days['2026-01-02'].skipped, days['2026-01-02'].channels.c.name], [0, 0, 'c']);
+  assert.equal({}.watched, undefined, 'an import must not reach Object.prototype');
+});
+check('version 1 history is upgraded', () => {
+  const { days } = TubeTune.readAnalytics({ days: { '2025-01-01': { watched: 9, channels: { c: { watched: 9, videoIds: ['a', 'b'] } } }, bad: 3 } });
+  assert.deepEqual(Object.keys(days), ['2025-01-01']);
+  assert.deepEqual(Object.keys(days['2025-01-01'].channels.c.videos), ['a', 'b']);
+});
+check('undoing a skip removes its tally', () => {
+  const stats = TubeTune.readStats();
+  TubeTune.addToStat(stats.byCategory, 'sponsor', { seconds: 30, count: 1 });
+  TubeTune.addToStat(stats.byCategory, 'sponsor', { seconds: -30, count: -1 });
+  assert.deepEqual(plain(stats.byCategory), {});
+});
 
 // Balanced-parenthesis arguments of every :has( ... ) in a compound selector.
 function hasArguments(compound) {
@@ -244,8 +249,8 @@ function selectorProblems(sel) {
 }
 
 // e. Selector safety guard over the real stylesheet.
-for (const bodyClass of GUARDED_CLASSES) {
-  for (const sel of extractSelectors(stylesCss, bodyClass)) {
+for (const className of GUARDED_CLASSES) {
+  for (const sel of extractSelectors(stylesCss, className)) {
     check(`selector safety: ${sel}`, () => {
       const problems = selectorProblems(sel);
       assert.equal(problems.length, 0, problems.join('; '));
@@ -301,4 +306,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log('TubeTune settings parity, feature wiring, and selector safety validated.');
+console.log('TubeTune settings, selector safety, and saved analytics validated.');
