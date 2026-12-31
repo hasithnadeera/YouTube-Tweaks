@@ -10,7 +10,7 @@ const zlib = require('node:zlib');
 
 const OUTPUT_DIR = path.join(__dirname, '..', 'icons');
 const DESIGN = 96;
-const SUPERSAMPLE = 4;
+const SUPERSAMPLE = 8;
 
 function inRoundedRect(x, y, left, top, width, height, radius) {
   if (x < left || y < top || x > left + width || y > top + height) return false;
@@ -19,24 +19,33 @@ function inRoundedRect(x, y, left, top, width, height, radius) {
   return (x - nearestX) ** 2 + (y - nearestY) ** 2 <= radius ** 2;
 }
 
-function mix(top, bottom, amount) {
-  return top.map((channel, index) => channel + (bottom[index] - channel) * amount);
+/** Distance from a point to the line between two points. */
+function toLine(x, y, x1, y1, x2, y2) {
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  const along = Math.min(1, Math.max(0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - x1 - along * dx, y - y1 - along * dy);
 }
 
+const RED = [255, 0, 51];
+const WHITE = [255, 255, 255];
+
+/** A tube bent into a tuning fork, holding a play button. */
 function sample(x, y) {
   if (!inRoundedRect(x, y, 2, 2, 92, 92, 22)) return null;
 
-  // TubeTune: warm red-to-orange badge, a white play mark, and rising
-  // "tune" bars for playback speed.
-  let color = mix([255, 59, 71], [255, 138, 61], (x + y) / (DESIGN * 2));
-  if (x >= 18 && x <= 52 && Math.abs(y - 48) <= (52 - x) * 0.66) {
-    color = [255, 255, 255];
-  }
-  const bars = [[57, 58, 8, 12], [68, 47, 8, 23], [79, 36, 8, 34]];
-  if (bars.some((shape) => inRoundedRect(x, y, ...shape, 4))) {
-    color = [255, 244, 236];
-  }
-  return color;
+  const fork = Math.min(
+    toLine(x, y, 24, 18, 24, 36),
+    toLine(x, y, 72, 18, 72, 36),
+    toLine(x, y, 48, 60, 48, 78),
+    y >= 36 ? Math.abs(Math.hypot(x - 48, y - 36) - 24) : Infinity
+  );
+  if (fork <= 6) return WHITE;
+
+  const play = Math.min(
+    toLine(x, y, 42, 23.5, 57, 33), toLine(x, y, 57, 33, 42, 42.5), toLine(x, y, 42, 42.5, 42, 23.5)
+  );
+  const insidePlay = x >= 42 && Math.abs(y - 33) <= (57 - x) * (9.5 / 15);
+  return insidePlay || play <= 2 ? WHITE : RED;
 }
 
 function render(size) {
