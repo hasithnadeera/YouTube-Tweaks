@@ -14,20 +14,6 @@
   "content_scripts": [
     {
       "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "css": [
-        "content/scrollbar-track.css"
-      ],
-      "run_at": "document_start",
-      "all_frames": false,
-      "js": [
-        "content/overlay-scrollbar.js"
-      ]
-    },
-    {
-      "matches": [
         "https://www.youtube.com/*"
       ],
       "js": [
