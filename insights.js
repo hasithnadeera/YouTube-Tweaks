@@ -145,6 +145,57 @@
       : `Longest run ${dayWord(longest)}`;
   }
 
+  // ─── Time of day ────────────────────────────────────────────────
+  // Weekday × hour grid over the last 90 days, from each day's byHour seconds.
+
+  function renderHourHeatmap() {
+    const grid = $('hour-heatmap');
+    if (!grid) return;
+    grid.replaceChildren();
+    const totals = Array.from({ length: 7 }, () => new Array(24).fill(0));
+    lastKeys(90).forEach((key) => {
+      const byHour = days[key] && days[key].byHour;
+      if (!byHour || typeof byHour !== 'object') return;
+      const weekday = parseDayKey(key).getDay();
+      Object.entries(byHour).forEach(([hour, value]) => {
+        const h = Number(hour);
+        if (Number.isInteger(h) && h >= 0 && h < 24 && Number.isFinite(value)) totals[weekday][h] += value;
+      });
+    });
+    const peak = Math.max(1, ...totals.flat());
+
+    const hourLabel = (h) => new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    grid.appendChild(document.createElement('span'));
+    for (let h = 0; h < 24; h += 1) {
+      const label = document.createElement('span');
+      label.className = 'hour-label';
+      label.textContent = h % 3 === 0 ? hourLabel(h) : '';
+      grid.appendChild(label);
+    }
+    // Monday first.
+    [1, 2, 3, 4, 5, 6, 0].forEach((weekday) => {
+      const dayName = new Date(2000, 0, 2 + weekday).toLocaleDateString(undefined, { weekday: 'short' });
+      const label = document.createElement('span');
+      label.className = 'day-label';
+      label.textContent = dayName;
+      grid.appendChild(label);
+      for (let h = 0; h < 24; h += 1) {
+        const v = totals[weekday][h];
+        const cell = document.createElement('span');
+        const level = v < 60 ? 0 : Math.min(4, Math.ceil((v / peak) * 4));
+        cell.className = `heat-cell level-${level}`;
+        cell.title = `${dayName} ${hourLabel(h)}: ${v >= 60 ? formatDuration(v) : 'nothing watched'}`;
+        grid.appendChild(cell);
+      }
+    });
+
+    let best = null;
+    totals.forEach((row, d) => row.forEach((v, h) => { if (v >= 60 && (!best || v > best.v)) best = { v, d, h }; }));
+    $('hour-peak').textContent = best
+      ? `Busiest: ${new Date(2000, 0, 2 + best.d).toLocaleDateString(undefined, { weekday: 'long' })}s around ${hourLabel(best.h)}`
+      : 'Last 90 days';
+  }
+
   // ─── Categories ─────────────────────────────────────────────────
 
   function autoCategory(id) {
@@ -337,6 +388,7 @@
   function renderAll() {
     renderSummary();
     renderHeatmap();
+    renderHourHeatmap();
     renderCategoryBars();
     // Don't rebuild the list under someone picking a category.
     if (!$('category-list').contains(document.activeElement)) renderCategoryEditor();

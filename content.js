@@ -138,7 +138,12 @@
 
   function applyToggles(settings) {
     if (settings.hide_shorts !== undefined) document.body.classList.toggle('ysc-hide-shorts', settings.hide_shorts);
+    // Hide toggles: a key missing from a partial storage update is left alone; a stored
+    // non-boolean falls back to the default (v5.0.0-2.2.1, v5.0.0-15.3.5).
+    if (Object.prototype.hasOwnProperty.call(settings, 'hide_playables')) document.body.classList.toggle('ysc-hide-playables', typeof settings.hide_playables === 'boolean' ? settings.hide_playables : SETTING_DEFAULTS.hide_playables);
+    if (Object.prototype.hasOwnProperty.call(settings, 'hide_feed_clutter')) document.body.classList.toggle('ysc-hide-feed-clutter', typeof settings.hide_feed_clutter === 'boolean' ? settings.hide_feed_clutter : SETTING_DEFAULTS.hide_feed_clutter);
     if (settings.hide_actions !== undefined) document.body.classList.toggle('ysc-hide-actions', settings.hide_actions);
+    if (Object.prototype.hasOwnProperty.call(settings, 'hide_end_screens')) document.body.classList.toggle('ysc-hide-end-screens', typeof settings.hide_end_screens === 'boolean' ? settings.hide_end_screens : SETTING_DEFAULTS.hide_end_screens);
     if (settings.hide_comments !== undefined) document.body.classList.toggle('ysc-hide-comments', settings.hide_comments);
     if (settings.hide_notifications !== undefined) document.body.classList.toggle('ysc-hide-notifications', settings.hide_notifications);
     if (settings.frame_screenshot !== undefined) frameScreenshotEnabled = settings.frame_screenshot;
@@ -209,12 +214,15 @@
   // Load initial settings
   const SETTING_DEFAULTS = {
     hide_shorts: true,
+    hide_playables: true,
+    hide_feed_clutter: true,
     speed_selector: true,
     hide_actions: true,
     center_player: true,
     skip_sponsors: true,
     studio_analytics_shortcut: true,
     hide_comments: true,
+    hide_end_screens: true,
     hide_notifications: true,
     compact_description: true,
     max_quality: true,
@@ -1410,7 +1418,7 @@
     watchPendingDayKey = null;
 
     if (seconds >= 0.5) {
-      batches.push({ seconds, speedSaved, quality, dayKey, channel, videoId, title });
+      batches.push({ seconds, speedSaved, quality, dayKey, hour: new Date().getHours(), channel, videoId, title });
     }
     if (!batches.length) return;
 
@@ -1420,6 +1428,11 @@
         day.watched = (day.watched || 0) + batch.seconds;
         day.speedSaved = (day.speedSaved || 0) + (batch.speedSaved || 0);
         addQuality(day, batch.quality);
+        // Seconds per local hour of day (0-23), for the time-of-day heatmap.
+        if (Number.isInteger(batch.hour) && batch.hour >= 0 && batch.hour < 24) {
+          if (!day.byHour || typeof day.byHour !== 'object') day.byHour = {};
+          day.byHour[batch.hour] = (day.byHour[batch.hour] || 0) + batch.seconds;
+        }
 
         if (batch.channel && batch.channel.id) {
           const ch = ensureDayChannel(day, batch.channel.id, batch.channel);

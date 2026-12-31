@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "icons": "node tools/build-icons.js",
-    "test": "node tools/check-extension.js",
-    "check": "node tools/check-extension.js"
+    "test": "node tools/check-extension.js && node tools/check-settings.js",
+    "check": "node tools/check-extension.js && node tools/check-settings.js"
   }
 }

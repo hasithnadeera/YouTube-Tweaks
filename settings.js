@@ -6,6 +6,8 @@
 
   const YOUTUBE_DEFAULTS = {
     hide_shorts: true,
+    hide_playables: true,
+    hide_feed_clutter: true,
     speed_selector: true,
     hide_actions: true,
     center_player: true,
@@ -13,6 +15,7 @@
     studio_analytics_shortcut: true,
     max_quality: true,
     hide_comments: true,
+    hide_end_screens: true,
     hide_notifications: true,
     compact_description: true,
     frame_screenshot: true,
@@ -25,8 +28,11 @@
     ['youtube-max-quality', 'max_quality'],
     ['youtube-frame-screenshot', 'frame_screenshot'],
     ['youtube-hide-shorts', 'hide_shorts'],
+    ['youtube-hide-playables', 'hide_playables'],
+    ['youtube-hide-feed-clutter', 'hide_feed_clutter'],
     ['youtube-hide-actions', 'hide_actions'],
     ['youtube-hide-comments', 'hide_comments'],
+    ['youtube-hide-end-screens', 'hide_end_screens'],
     ['youtube-hide-notifications', 'hide_notifications'],
     ['youtube-compact-description', 'compact_description'],
     ['youtube-skip-sponsors', 'skip_sponsors'],

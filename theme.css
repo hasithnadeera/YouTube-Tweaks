@@ -815,3 +815,493 @@ body.settings-open .desk-controls {
   color: var(--faint);
   font-size: 12px;
 }
+
+/* ==========================================================================
+   YouTube-style layer: guide sidebar, chips, flat dark surfaces, red accent.
+   ========================================================================== */
+
+:root {
+  --bg: #0f0f0f;
+  --panel: #212121;
+  --rule: #303030;
+  --ink: #f1f1f1;
+  --ink-soft: #f1f1f1;
+  --muted: #aaaaaa;
+  --faint: #717171;
+  --accent: #ff0033;
+  --accent-dim: rgba(255, 0, 51, 0.38);
+  --chip: #272727;
+  --chip-hover: #3f3f3f;
+  --card: #181818;
+  --radius: 12px;
+
+  --ui-panel-2: var(--chip);
+  --ui-panel-3: var(--chip-hover);
+  --ui-accent-soft: rgba(255, 0, 51, 0.1);
+  --ui-font: "Roboto", "YouTube Sans", Arial, ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--ui-font);
+}
+
+::selection {
+  background: #3ea6ff;
+  color: #0f0f0f;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline-color: #3ea6ff;
+}
+
+.page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 24px 64px;
+  box-sizing: border-box;
+}
+
+/* Masthead */
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  margin: 0 -24px 16px;
+  padding: 0 24px;
+  background: var(--bg);
+  border: 0;
+}
+
+.page-header .brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.page-header h1 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.ghost-btn,
+.ghost-btn.danger {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.header-actions {
+  gap: 8px;
+}
+
+.ghost-btn:hover {
+  background: var(--chip-hover);
+}
+
+.ghost-btn.danger {
+  background: transparent;
+  color: var(--muted);
+}
+
+.ghost-btn.danger:hover {
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
+}
+
+#btn-settings {
+  background: var(--ink);
+  color: #0f0f0f;
+}
+
+#btn-settings:hover {
+  background: #d9d9d9;
+}
+
+/* Single centered column */
+.desk {
+  display: block;
+}
+
+.desk-log {
+  min-width: 0;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Summary */
+.week-summary {
+  max-width: none;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.week-summary:empty {
+  display: none;
+}
+
+/* Chips bar */
+.filter-card {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.range-tabs {
+  gap: 12px;
+}
+
+.range-tab {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.range-tab:hover {
+  background: var(--chip-hover);
+}
+
+.range-tab[aria-selected="true"],
+.range-tab[aria-selected="true"]:hover {
+  background: var(--ink);
+  color: #0f0f0f;
+}
+
+.retention {
+  color: var(--muted);
+}
+
+.custom-range input,
+.retention select {
+  height: 32px;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--ink);
+}
+
+/* Stat tiles */
+.stats-row {
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.stat-card,
+.stat-card-primary {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.stat-label,
+.stat-card-primary .stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat-value,
+.stat-card-primary .stat-value,
+.stat-value.accent {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.stat-card-primary .stat-value {
+  color: var(--ink);
+}
+
+
+/* Sections */
+.desk-log .card {
+  margin: 0 0 24px;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.card-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.card-hint {
+  color: var(--muted);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.chart {
+  border-bottom-color: var(--rule);
+}
+
+.chart-stack {
+  max-width: 40px;
+}
+
+.chart-bar.watched {
+  background: var(--accent);
+}
+
+.chart-bar.saved,
+.swatch.saved {
+  background: #717171;
+}
+
+.chart-label {
+  color: var(--muted);
+}
+
+.swatch.watched {
+  background: var(--accent);
+}
+
+/* Progress-bar style bars, like the player scrubber */
+.hbar-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.hbar-fill {
+  background: var(--accent);
+}
+
+.heat-cell { background: #272727; }
+.heat-cell.level-1 { background: rgba(255, 0, 51, 0.3); }
+.heat-cell.level-2 { background: rgba(255, 0, 51, 0.5); }
+.heat-cell.level-3 { background: rgba(255, 0, 51, 0.75); }
+.heat-cell.level-4 { background: var(--accent); }
+
+.channel-table td {
+  border-bottom-color: var(--rule);
+}
+
+.channel-table tbody tr:hover {
+  background: var(--chip);
+}
+
+.channel-cell .name,
+.video-title,
+.result-title {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.video-title:hover,
+.result-title:hover {
+  color: #3ea6ff;
+}
+
+.video-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 8px;
+}
+
+.avatar {
+  border-radius: 50%;
+}
+
+/* Search box like the masthead search */
+.history-search {
+  max-width: 560px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  background: #121212;
+}
+
+.history-search:focus {
+  border-color: #1c62b9;
+  outline: none;
+}
+
+/* Settings drawer */
+.desk-controls {
+  border-left: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--panel);
+}
+
+.settings-close {
+  border-radius: 18px;
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.switch span {
+  background: #717171;
+}
+
+.switch span::after {
+  background: #f1f1f1;
+}
+
+.switch input:checked + span {
+  background: #3ea6ff;
+}
+
+.switch input:checked + span::after {
+  background: #f1f1f1;
+}
+
+#status {
+  color: #3ea6ff;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
+  .page-header {
+    height: auto;
+    padding: 12px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Custom dropdowns (shared/select.js) */
+.tt-select {
+  position: relative;
+  display: inline-block;
+}
+
+.tt-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--ink);
+  font: 500 13px var(--ui-font);
+  cursor: pointer;
+}
+
+.tt-select-btn::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+  transition: transform 120ms ease;
+}
+
+.tt-select.open .tt-select-btn::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.tt-select-btn:hover,
+.tt-select.open .tt-select-btn {
+  background: var(--chip-hover);
+}
+
+.tt-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: none;
+  min-width: 100%;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  border-radius: 12px;
+  background: #282828;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.tt-select.open .tt-select-menu {
+  display: block;
+}
+
+.tt-select-menu li {
+  padding: 8px 16px;
+  color: var(--ink);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tt-select-menu li:hover,
+.tt-select-menu li:focus {
+  background: #3f3f3f;
+  outline: none;
+}
+
+.tt-select-menu li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+/* Time-of-day heatmap */
+.hour-heatmap {
+  display: grid;
+  grid-template-columns: 40px repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 560px;
+  align-items: center;
+}
+
+.hour-heatmap .heat-cell {
+  aspect-ratio: auto;
+  height: 22px;
+  border-radius: 3px;
+}
+
+.hour-label,
+.day-label {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hour-label {
+  padding-bottom: 4px;
+}

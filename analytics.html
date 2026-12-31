@@ -41,8 +41,11 @@
         <div class="setting-row"><div class="setting-copy"><span class="label">Best quality</span><p>Always play the highest quality available</p></div><label class="switch"><input id="youtube-max-quality" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Frame screenshot</span><p>Press S to save the current frame as a picture</p></div><label class="switch"><input id="youtube-frame-screenshot" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Hide Shorts</span><p>Remove Shorts shelves and navigation entries</p></div><label class="switch"><input id="youtube-hide-shorts" type="checkbox"><span></span></label></div>
+        <div class="setting-row"><div class="setting-copy"><span class="label">Hide Playables</span><p>Remove games from Home, search and the sidebar</p></div><label class="switch"><input id="youtube-hide-playables" type="checkbox"><span></span></label></div>
+        <div class="setting-row"><div class="setting-copy"><span class="label">Clean up Home feed</span><p>Remove news and posts shelves, Mixes, and Premium or Movies promos</p></div><label class="switch"><input id="youtube-hide-feed-clutter" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Hide actions</span><p>Remove Like and Share while keeping Save</p></div><label class="switch"><input id="youtube-hide-actions" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Hide comments</span><p>Remove the comments below the video</p></div><label class="switch"><input id="youtube-hide-comments" type="checkbox"><span></span></label></div>
+        <div class="setting-row"><div class="setting-copy"><span class="label">Hide end screens</span><p>Remove the video and channel cards that cover the last seconds, and the info cards</p></div><label class="switch"><input id="youtube-hide-end-screens" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Hide notifications</span><p>Remove the bell from the top bar</p></div><label class="switch"><input id="youtube-hide-notifications" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Compact description</span><p>Show views and date next to Save. Hover them to read the description</p></div><label class="switch"><input id="youtube-compact-description" type="checkbox"><span></span></label></div>
         <div class="setting-row"><div class="setting-copy"><span class="label">Skip sponsors</span><p>Automatically skip community-flagged segments</p></div><label class="switch"><input id="youtube-skip-sponsors" type="checkbox"><span></span></label></div>
@@ -50,7 +53,7 @@
       </div>
     </aside>
 
-    <main class="desk-log">
+    <main class="desk-log" id="overview">
     <p class="week-summary" id="week-summary"></p>
     <p class="banner" id="write-banner" hidden></p>
 
@@ -103,7 +106,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="trend">
       <div class="card-head">
         <h2 id="trend-title">Watch time by day</h2>
         
@@ -115,7 +118,7 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="year-title">
+    <section class="card" id="year" aria-labelledby="year-title">
       <div class="card-head">
         <h2 id="year-title">Your year</h2>
         <span class="card-hint" id="streak-text"></span>
@@ -123,7 +126,15 @@
       <div class="heatmap-wrap"><div class="heatmap" id="heatmap" role="img" aria-label="Watch time for each day of the past year"></div></div>
     </section>
 
-    <div class="split">
+    <section class="card" id="hours" aria-labelledby="hours-title">
+      <div class="card-head">
+        <h2 id="hours-title">When you watch</h2>
+        <span class="card-hint" id="hour-peak">Last 90 days</span>
+      </div>
+      <div class="heatmap-wrap"><div class="hour-heatmap" id="hour-heatmap" role="img" aria-label="Watch time by weekday and hour over the last 90 days"></div></div>
+    </section>
+
+    <div class="split" id="channels">
       <section class="card">
         <div class="card-head"><h2>Watch time by channel</h2></div>
         <div class="hbar-list" id="channel-watch-bars"></div>
@@ -137,7 +148,7 @@
       </section>
     </div>
 
-    <section class="card" aria-labelledby="category-title">
+    <section class="card" id="categories" aria-labelledby="category-title">
       <div class="card-head">
         <h2 id="category-title">Categories</h2>
         <span class="card-hint">In this range</span>
@@ -171,7 +182,7 @@
       <p class="empty" id="table-empty" hidden>No activity in this range yet. Watch some YouTube and skip sponsors to fill this in.</p>
     </section>
 
-    <section class="card">
+    <section class="card" id="videos">
       <div class="card-head">
         <h2>Top videos</h2>
         <span class="card-hint">Most watched in this range</span>
@@ -194,7 +205,7 @@
       <p class="empty" id="video-table-empty" hidden>No videos recorded in this range yet.</p>
     </section>
 
-    <section class="card" aria-labelledby="search-title">
+    <section class="card" id="history" aria-labelledby="search-title">
       <div class="card-head"><h2 id="search-title">Search history</h2></div>
       <input class="history-search" id="history-search" type="search" placeholder="Search by video title or channel" autocomplete="off">
       <ul class="search-results" id="search-results"></ul>
@@ -204,6 +215,7 @@
     </div>
   </div>
 
+  <script src="shared/select.js"></script>
   <script src="settings.js"></script>
   <script src="analytics.js"></script>
   <script src="insights.js"></script>

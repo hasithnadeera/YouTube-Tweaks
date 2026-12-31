@@ -10,6 +10,9 @@ A YouTube-only browser extension (Manifest V3).
 - Press S to save the current frame as a PNG.
 - Hide comments below the video.
 - Hide Shorts shelves and navigation entries.
+- Hide Playables (YouTube games) on Home, search, watch-next and the sidebar.
+- Hide end screens: removes the video and channel cards over the last seconds of a video, and the info cards.
+- Home feed cleanup: hides news/trending and posts shelves, Mix playlists, and Premium/Movies promos.
 - Hide Like/Share actions while keeping Save.
 - SponsorBlock segment skipping with progress-bar markers.
 - Local watch analytics: weekly summary, watch time by day, a year heatmap with streaks, channel categories, history search, and time saved from sponsor skips and faster playback. CSV/JSON export and import.
@@ -26,4 +29,4 @@ A YouTube-only browser extension (Manifest V3).
 ## Development
 
 - `npm run icons` regenerates the 16/32/48/128px PNG icons.
-- `npm run check` validates the manifest, JavaScript syntax, page resources and icons.
+- `npm run check` validates the manifest, JavaScript syntax, page resources and icons. It also checks that settings stay in sync across `settings.js`, `content.js`, `analytics.html`, `styles.css` and this README, and that the hide selectors stay anchored (so a rule can never hide a whole feed or ordinary videos). `npm test` runs the same checks.

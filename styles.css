@@ -118,6 +118,88 @@ body.ysc-hide-shorts ytd-thumbnail[is-shorts]
   display: none !important;
 }
 
+/* 1b. Hide YouTube Playables (best-effort; every selector is anchored to a
+   playables link or a game-specific component, never to a feed container) */
+body.ysc-hide-playables ytd-rich-section-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-rich-shelf-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-rich-item-renderer:has(a[href^="/playables"]),
+/* Sidebar */
+body.ysc-hide-playables ytd-guide-entry-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-mini-guide-entry-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-mini-guide-entry-renderer[aria-label="Playables"],
+/* Search game shelves and results, watch-next */
+body.ysc-hide-playables ytd-shelf-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-video-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-compact-video-renderer:has(a[href^="/playables"]),
+body.ysc-hide-playables yt-lockup-view-model:has(a[href^="/playables"]),
+body.ysc-hide-playables ytd-mini-game-card-view-model,
+/* General playables links (fallback, as with Shorts) */
+body.ysc-hide-playables a[href^="/playables"],
+body.ysc-hide-playables a[href*="youtube.com/playables"]
+{
+  display: none !important;
+}
+
+/* 1b2. Hide end screens and info cards (player overlays only) */
+body.ysc-hide-end-screens .ytp-ce-element,
+body.ysc-hide-end-screens .ytp-ce-shadow,
+body.ysc-hide-end-screens .ytp-cards-teaser,
+body.ysc-hide-end-screens .ytp-cards-button,
+body.ysc-hide-end-screens .ytp-suggested-action,
+body.ysc-hide-end-screens .iv-branding,
+body.ysc-hide-end-screens .ytp-endscreen-content
+{
+  display: none !important;
+}
+
+/* Extra game suggestions: shelves and watch-next items built around a game card */
+body.ysc-hide-playables ytd-rich-section-renderer:has(ytd-mini-game-card-view-model),
+body.ysc-hide-playables ytd-rich-shelf-renderer:has(ytd-mini-game-card-view-model),
+body.ysc-hide-playables ytd-rich-item-renderer:has(ytd-mini-game-card-view-model),
+body.ysc-hide-playables ytd-compact-video-renderer:has(a[href*="/playables/"]),
+body.ysc-hide-playables yt-lockup-view-model:has(a[href*="/playables/"]),
+body.ysc-hide-playables ytd-reel-shelf-renderer:has(a[href*="/playables"]),
+body.ysc-hide-playables ytd-horizontal-card-list-renderer:has(a[href*="/playables"])
+{
+  display: none !important;
+}
+
+/* 1c. Home feed cleanup (best-effort; every selector is anchored to a link target
+   or a component that only exists for the hidden thing, never to a feed container).
+   Mix signals are only "start_radio=1" and the "list=RD" prefix. The substring
+   a[href*="list=RD"] cannot match a user playlist ("list=PL..."), so playlists stay
+   visible. Never use a bare list= match here. */
+
+/* News, topical and posts shelves */
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/news_destination"]),
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/trending"]),
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/explore"]),
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(ytd-post-renderer),
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer),
+body.ysc-hide-feed-clutter ytd-rich-shelf-renderer:has(ytd-post-renderer),
+/* Mixes and auto-generated playlists */
+body.ysc-hide-feed-clutter ytd-radio-renderer,
+body.ysc-hide-feed-clutter ytd-compact-radio-renderer,
+body.ysc-hide-feed-clutter ytd-rich-item-renderer:has(a[href*="start_radio=1"]),
+body.ysc-hide-feed-clutter ytd-rich-item-renderer:has(a[href*="list=RD"]),
+body.ysc-hide-feed-clutter yt-lockup-view-model:has(a[href*="start_radio=1"]),
+body.ysc-hide-feed-clutter yt-lockup-view-model:has(a[href*="list=RD"]),
+body.ysc-hide-feed-clutter ytd-compact-video-renderer:has(a[href*="start_radio=1"]),
+/* Premium and Movies upsells */
+body.ysc-hide-feed-clutter ytd-statement-banner-renderer,
+body.ysc-hide-feed-clutter ytd-banner-promo-renderer,
+body.ysc-hide-feed-clutter ytd-primetime-promo-renderer,
+body.ysc-hide-feed-clutter ytd-mealbar-promo-renderer,
+body.ysc-hide-feed-clutter #masthead-ad,
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+body.ysc-hide-feed-clutter ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+body.ysc-hide-feed-clutter ytd-ad-slot-renderer,
+body.ysc-hide-feed-clutter ytd-rich-section-renderer:has(a[href^="/feed/storefront"]),
+body.ysc-hide-feed-clutter ytd-rich-shelf-renderer:has(a[href^="/feed/storefront"])
+{
+  display: none !important;
+}
+
 /* 2. Hide All Action Buttons Except "Save" */
 
 /* Hide all top-level buttons (Like, Dislike, Share, Clip, Download) */

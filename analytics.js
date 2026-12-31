@@ -811,6 +811,15 @@ document.addEventListener('DOMContentLoaded', () => {
       target.skipCount = (target.skipCount || 0) + (day.skipCount || 0);
       if (!target.byQuality) target.byQuality = {};
       mergeQuality(target.byQuality, day.byQuality);
+      if (day.byHour && typeof day.byHour === 'object' && !Array.isArray(day.byHour)) {
+        if (!target.byHour || typeof target.byHour !== 'object') target.byHour = {};
+        Object.entries(day.byHour).forEach(([hour, value]) => {
+          const h = Number(hour);
+          if (Number.isInteger(h) && h >= 0 && h < 24 && value > 0 && Number.isFinite(value)) {
+            target.byHour[h] = (target.byHour[h] || 0) + value;
+          }
+        });
+      }
 
       if (!target.channels) target.channels = {};
       Object.entries(day.channels || {}).forEach(([id, ch]) => {
