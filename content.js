@@ -447,6 +447,7 @@
     if (!batches.length) return;
 
     updateAnalytics((days) => batches.forEach((batch) => addToDays(days, batch, batch))).catch((error) => {
+      if (!chrome.runtime?.id) return; // the extension was reloaded; this old script is finished
       retryBatches.unshift(...batches); // try again with the next save rather than lose them
       reportWriteFailure(error);
       scheduleFlush();

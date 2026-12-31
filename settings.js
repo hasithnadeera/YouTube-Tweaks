@@ -1,113 +1,52 @@
-(function initializeYouTubeControls() {
-  'use strict';
+/* The settings panel. Every switch comes from SWITCHES in shared/common.js. */
 
-  const byId = (id) => document.getElementById(id);
-  let statusTimer;
+import { $, el } from './shared/ui.js';
 
-  const YOUTUBE_DEFAULTS = {
-    hide_shorts: true,
-    hide_playables: true,
-    hide_feed_clutter: true,
-    speed_selector: true,
-    hide_actions: true,
-    center_player: true,
-    skip_sponsors: true,
-    studio_analytics_shortcut: true,
-    max_quality: true,
-    hide_comments: true,
-    hide_end_screens: true,
-    hide_notifications: true,
-    compact_description: true,
-    frame_screenshot: true,
-    playback_speed: 1
-  };
+const { SWITCHES, switchValue, retentionDays } = globalThis.TubeTune;
+const panel = $('settings-panel');
+const retention = $('retention-select');
+const speedNow = el('span');
+const inputs = new Map();
+let statusTimer;
 
-  const YOUTUBE_CONTROLS = [
-    ['youtube-speed-selector', 'speed_selector'],
-    ['youtube-center-player', 'center_player'],
-    ['youtube-max-quality', 'max_quality'],
-    ['youtube-frame-screenshot', 'frame_screenshot'],
-    ['youtube-hide-shorts', 'hide_shorts'],
-    ['youtube-hide-playables', 'hide_playables'],
-    ['youtube-hide-feed-clutter', 'hide_feed_clutter'],
-    ['youtube-hide-actions', 'hide_actions'],
-    ['youtube-hide-comments', 'hide_comments'],
-    ['youtube-hide-end-screens', 'hide_end_screens'],
-    ['youtube-hide-notifications', 'hide_notifications'],
-    ['youtube-compact-description', 'compact_description'],
-    ['youtube-skip-sponsors', 'skip_sponsors'],
-    ['youtube-analytics-shortcut', 'studio_analytics_shortcut']
-  ];
+function setStatus(message) {
+  $('settings-status').textContent = message;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { $('settings-status').textContent = ''; }, 4000);
+}
 
-  function setStatus(message, error = false) {
-    const status = byId('status');
-    status.textContent = message;
-    status.style.color = error ? 'var(--ui-danger)' : '';
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => { status.textContent = ''; }, 2200);
+async function save(change) {
+  try {
+    await chrome.storage.sync.set(change);
+    setStatus('Saved');
+  } catch (error) {
+    setStatus(`Not saved: ${error.message}`);
   }
+}
 
-  function renderYouTubeSettings(stored) {
-    YOUTUBE_CONTROLS.forEach(([id, key]) => {
-      byId(id).checked = typeof stored[key] === 'boolean' ? stored[key] : YOUTUBE_DEFAULTS[key];
-    });
-    const speed = Number(stored.playback_speed);
-    byId('youtube-speed-value').textContent = `${Number.isFinite(speed) ? speed : YOUTUBE_DEFAULTS.playback_speed}×`;
-  }
+function show(stored) {
+  inputs.forEach((input, key) => { if (Object.hasOwn(stored, key)) input.checked = switchValue(stored[key]); });
+  if (Object.hasOwn(stored, 'retention_days')) retention.value = retentionDays(stored.retention_days);
+  if (Object.hasOwn(stored, 'playback_speed')) speedNow.textContent = `Now ${Number(stored.playback_speed) || 1}×. `;
+}
 
-  function bindYouTubeControls() {
-    YOUTUBE_CONTROLS.forEach(([id, key]) => {
-      byId(id).addEventListener('change', async (event) => {
-        try {
-          await chrome.storage.sync.set({ [key]: event.target.checked });
-          setStatus('YouTube setting saved');
-        } catch (error) {
-          setStatus(error.message || 'Could not save YouTube setting', true);
-        }
-      });
-    });
+Object.entries(Object.groupBy(SWITCHES, ([, group]) => group)).forEach(([group, switches]) => {
+  $('settings-groups').append(el('h3', {}, group), ...switches.map(([key, , label, hint]) => {
+    const input = el('input', { type: 'checkbox', role: 'switch', name: key, checked: true });
+    input.addEventListener('change', () => save({ [key]: input.checked }));
+    inputs.set(key, input);
+    return el('label', { className: 'setting' },
+      el('span', {}, label, el('small', {}, key === 'speed_selector' ? speedNow : null, hint)), input);
+  }));
+});
+retention.value = retentionDays();
+retention.addEventListener('change', () => save({ retention_days: Number(retention.value) }));
 
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'sync') return;
-      YOUTUBE_CONTROLS.forEach(([id, key]) => {
-        if (changes[key]) byId(id).checked = Boolean(changes[key].newValue);
-      });
-      if (changes.playback_speed) {
-        const speed = Number(changes.playback_speed.newValue);
-        byId('youtube-speed-value').textContent = `${Number.isFinite(speed) ? speed : YOUTUBE_DEFAULTS.playback_speed}×`;
-      }
-    });
-  }
+$('btn-settings').addEventListener('click', () => panel.showModal());
+$('btn-settings-close').addEventListener('click', () => panel.close());
+panel.addEventListener('click', (event) => { if (event.target === panel) panel.close(); }); // the backdrop
 
-  // The switches live in a panel that slides in from the right.
-  function bindSettingsPanel() {
-    const panel = byId('settings-panel');
-    const backdrop = byId('settings-backdrop');
-    const openBtn = byId('btn-settings');
-
-    function setOpen(open) {
-      document.body.classList.toggle('settings-open', open);
-      panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      backdrop.hidden = !open;
-      if (open) byId('btn-settings-close').focus();
-      else openBtn.focus();
-    }
-
-    openBtn.addEventListener('click', () => setOpen(true));
-    byId('btn-settings-close').addEventListener('click', () => setOpen(false));
-    backdrop.addEventListener('click', () => setOpen(false));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && document.body.classList.contains('settings-open')) setOpen(false);
-    });
-  }
-
-  async function start() {
-    bindSettingsPanel();
-    const stored = await chrome.storage.sync.get(null);
-    bindYouTubeControls();
-    renderYouTubeSettings(stored);
-  }
-
-  start().catch((error) => setStatus(error.message || 'Could not load settings', true));
-})();
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync') show(Object.fromEntries(Object.entries(changes).map(([key, { newValue }]) => [key, newValue])));
+});
+chrome.storage.sync.get(null).then(show, (error) => setStatus(`Could not load settings: ${error.message}`));

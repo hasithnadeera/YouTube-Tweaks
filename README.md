@@ -4,7 +4,7 @@ A YouTube-only browser extension (Manifest V3).
 
 ## Features
 
-- Playback speed selector with `[` / `]` shortcuts, remembered between videos.
+- Playback speed selector with `[` / `]` shortcuts (`\` switches back to normal), remembered between videos.
 - Centered player: hides suggestions and centers the video.
 - Best quality: always plays the highest quality available.
 - Press S to save the current frame as a PNG.
@@ -15,7 +15,7 @@ A YouTube-only browser extension (Manifest V3).
 - Home feed cleanup: hides news/trending and posts shelves, Mix playlists, and Premium/Movies promos.
 - Hide Like/Share actions while keeping Save.
 - SponsorBlock segment skipping with progress-bar markers.
-- Local watch analytics: weekly summary, watch time by day, a year heatmap with streaks, channel categories, history search, and time saved from sponsor skips and faster playback. CSV/JSON export and import.
+- Local watch analytics: weekly summary, watch time by day, a year heatmap with streaks, channel categories, history search, and time saved from sponsor skips and faster playback. CSV/JSON export, JSON import and reset are in the page's Data menu.
 
 ## Install
 
@@ -24,9 +24,17 @@ A YouTube-only browser extension (Manifest V3).
 
 ## Permissions and privacy
 
-`storage` keeps settings and local analytics. Content scripts run only on `www.youtube.com`. SponsorBlock lookups send only a video-ID hash prefix; analytics never leave the browser.
+`storage` keeps settings and local analytics. Content scripts run only on `www.youtube.com`. SponsorBlock lookups send only a video-ID hash prefix. Analytics stay in the browser. To sort channels into categories, the TubeTune page opens one watched video per channel on YouTube, without your cookies.
 
 ## Development
 
 - `npm run icons` regenerates the 16/32/48/128px PNG icons.
-- `npm run check` validates the manifest, JavaScript syntax, page resources and icons. It also checks that settings stay in sync across `settings.js`, `content.js`, `analytics.html`, `styles.css` and this README, and that the hide selectors stay anchored (so a rule can never hide a whole feed or ordinary videos). `npm test` runs the same checks.
+- `npm test` (same as `npm run check`) validates the manifest, JavaScript syntax, page resources and icons. It also checks that every setting is wired up, that hide selectors stay anchored (so a rule can never hide a whole feed or ordinary videos), and that saved analytics survive import, upgrade and Undo.
+
+| File | What it does |
+| --- | --- |
+| `shared/common.js` | The settings list, storage keys and saved-data format. Add a new setting here. |
+| `content.js`, `styles.css` | Everything on YouTube pages |
+| `page/quality.js` | Best quality, which needs YouTube's own player API |
+| `analytics.html`, `analytics.css` | The TubeTune page |
+| `analytics.js`, `insights.js`, `settings.js`, `shared/ui.js` | Its charts and tables, long-range insights, settings panel and helpers |

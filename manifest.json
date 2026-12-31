@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "TubeTune",
   "version": "4.0.0",
+  "minimum_chrome_version": "117",
   "description": "YouTube speed controls, centered player, SponsorBlock skipping, Shorts cleanup, and local watch analytics.",
   "icons": {
     "16": "icons/icon16.png",

@@ -4,220 +4,155 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubeTune</title>
-  <link rel="stylesheet" href="shared/ui.css">
+  <link rel="icon" href="icons/icon32.png">
   <link rel="stylesheet" href="analytics.css">
-  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div class="page">
-    <header class="page-header">
-      <div class="page-heading">
-        <div class="brand">
-          <img class="logo" src="icons/icon48.png" alt="" width="42" height="42">
-          <div>
-            <h1>TubeTune</h1>
-          </div>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="ghost-btn" id="btn-settings" type="button" aria-controls="settings-panel" aria-expanded="false">Settings</button>
-        <button class="ghost-btn" id="btn-export-csv" type="button">Export CSV</button>
-        <button class="ghost-btn" id="btn-export-json" type="button">Export JSON</button>
-        <label class="ghost-btn file-btn">
-          Import
-          <input type="file" id="input-import" accept="application/json,.json" hidden>
-        </label>
-        <button class="ghost-btn danger" id="btn-reset" type="button">Reset</button>
-      </div>
-    </header>
+  <header class="top">
+    <div class="top-inner">
+      <img src="icons/icon48.png" alt="" width="30" height="30">
+      <h1>TubeTune</h1>
+      <button class="btn" id="btn-data" type="button" popovertarget="data-menu">Data
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button class="btn" id="btn-settings" type="button">Settings</button>
+    </div>
+  </header>
 
-    <div class="desk">
-    <div class="settings-backdrop" id="settings-backdrop" hidden></div>
-    <aside class="desk-controls" id="settings-panel" aria-labelledby="controls-title" aria-hidden="true">
-      <div class="controls-head"><h2 id="controls-title">On YouTube</h2><span id="status" role="status" aria-live="polite"></span><button class="settings-close" id="btn-settings-close" type="button" aria-label="Close settings">Close</button></div>
-      <div class="controls-list">
-        <div class="setting-row"><div class="setting-copy"><span class="label">Speed selector</span><p>Now <span id="youtube-speed-value">1×</span>. Press [ or ] to change.</p></div><label class="switch"><input id="youtube-speed-selector" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Center player</span><p>Hide suggestions and center the video</p></div><label class="switch"><input id="youtube-center-player" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Best quality</span><p>Always play the highest quality available</p></div><label class="switch"><input id="youtube-max-quality" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Frame screenshot</span><p>Press S to save the current frame as a picture</p></div><label class="switch"><input id="youtube-frame-screenshot" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide Shorts</span><p>Remove Shorts shelves and navigation entries</p></div><label class="switch"><input id="youtube-hide-shorts" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide Playables</span><p>Remove games from Home, search and the sidebar</p></div><label class="switch"><input id="youtube-hide-playables" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Clean up Home feed</span><p>Remove news and posts shelves, Mixes, and Premium or Movies promos</p></div><label class="switch"><input id="youtube-hide-feed-clutter" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide actions</span><p>Remove Like and Share while keeping Save</p></div><label class="switch"><input id="youtube-hide-actions" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide comments</span><p>Remove the comments below the video</p></div><label class="switch"><input id="youtube-hide-comments" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide end screens</span><p>Remove the video and channel cards that cover the last seconds, and the info cards</p></div><label class="switch"><input id="youtube-hide-end-screens" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Hide notifications</span><p>Remove the bell from the top bar</p></div><label class="switch"><input id="youtube-hide-notifications" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Compact description</span><p>Show views and date next to Save. Hover them to read the description</p></div><label class="switch"><input id="youtube-compact-description" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Skip sponsors</span><p>Automatically skip community-flagged segments</p></div><label class="switch"><input id="youtube-skip-sponsors" type="checkbox"><span></span></label></div>
-        <div class="setting-row"><div class="setting-copy"><span class="label">Analytics shortcut</span><p>Replace YouTube Create with this page</p></div><label class="switch"><input id="youtube-analytics-shortcut" type="checkbox"><span></span></label></div>
-      </div>
-    </aside>
+  <div class="menu" id="data-menu" popover>
+    <button id="btn-export-csv" type="button">Export CSV<small>Channels per day, for the range on screen</small></button>
+    <button id="btn-export-json" type="button">Export JSON<small>A backup of everything</small></button>
+    <button id="btn-import" type="button">Import JSON<small>Adds a backup to your history</small></button>
+    <button id="btn-reset" type="button" class="danger">Reset analytics<small>Deletes your whole history</small></button>
+  </div>
+  <input type="file" id="input-import" accept="application/json,.json" hidden>
 
-    <main class="desk-log" id="overview">
-    <p class="week-summary" id="week-summary"></p>
-    <p class="banner" id="write-banner" hidden></p>
+  <main>
+    <p class="summary" id="week-summary"></p>
+    <p class="banner" id="banner" role="status"></p>
 
-    <section class="filter-card" aria-label="Analytics filters">
-      <p class="filter-label">Time range</p>
-      <div class="toolbar">
-        <div class="range-tabs" role="tablist">
-          <button class="range-tab" type="button" data-range="day" aria-selected="true">Day</button>
-          <button class="range-tab" type="button" data-range="week" aria-selected="false">Week</button>
-          <button class="range-tab" type="button" data-range="month" aria-selected="false">Month</button>
-          <button class="range-tab" type="button" data-range="custom" aria-selected="false">Custom</button>
-        </div>
-        <div class="custom-range" id="custom-range" hidden>
-          <label>From <input type="date" id="date-from"></label>
-          <label>To <input type="date" id="date-to"></label>
-        </div>
-        <label class="retention">Keep history
-          <select id="retention-select">
-            <option value="30">30 days</option>
-            <option value="90">90 days</option>
-            <option value="180">180 days</option>
-            <option value="0">Forever</option>
-          </select>
-        </label>
+    <div class="toolbar">
+      <div class="ranges" role="group" aria-label="Time range">
+        <button type="button" data-range="day" aria-pressed="true">Day</button>
+        <button type="button" data-range="week" aria-pressed="false">Week</button>
+        <button type="button" data-range="month" aria-pressed="false">Month</button>
+        <button type="button" data-range="custom" aria-pressed="false">Custom</button>
       </div>
-    </section>
-    <p class="range-error" id="range-error" hidden></p>
-
-    <section class="stats-row">
-      <div class="stat-card stat-card-primary">
-        <div class="stat-label">Watched</div>
-        <div class="stat-value" id="stat-watched">0s</div>
+      <div class="dates" id="custom-range" hidden>
+        <label>From <input type="date" id="date-from" min="2020-01-01"></label>
+        <label>To <input type="date" id="date-to" min="2020-01-01"></label>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Time saved</div>
-        <div class="stat-value accent" id="stat-saved">0s</div>
-        <div class="stat-sub" id="stat-saved-sub"></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Videos</div>
-        <div class="stat-value" id="stat-videos">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Channels</div>
-        <div class="stat-value" id="stat-channels">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Data used <span class="stat-note" title="Estimated from the resolution played, not measured. Expect roughly ±20%.">est.</span></div>
-        <div class="stat-value" id="stat-data">—</div>
-      </div>
-    </section>
-
-    <section class="card" id="trend">
-      <div class="card-head">
-        <h2 id="trend-title">Watch time by day</h2>
-        
-      </div>
-      <div class="chart" id="trend-chart"></div>
-      <div class="legend">
-        <span class="legend-item"><i class="swatch watched"></i> Watched</span>
-        <span class="legend-item"><i class="swatch saved"></i> Saved</span>
-      </div>
-    </section>
-
-    <section class="card" id="year" aria-labelledby="year-title">
-      <div class="card-head">
-        <h2 id="year-title">Your year</h2>
-        <span class="card-hint" id="streak-text"></span>
-      </div>
-      <div class="heatmap-wrap"><div class="heatmap" id="heatmap" role="img" aria-label="Watch time for each day of the past year"></div></div>
-    </section>
-
-    <section class="card" id="hours" aria-labelledby="hours-title">
-      <div class="card-head">
-        <h2 id="hours-title">When you watch</h2>
-        <span class="card-hint" id="hour-peak">Last 90 days</span>
-      </div>
-      <div class="heatmap-wrap"><div class="hour-heatmap" id="hour-heatmap" role="img" aria-label="Watch time by weekday and hour over the last 90 days"></div></div>
-    </section>
-
-    <div class="split" id="channels">
-      <section class="card">
-        <div class="card-head"><h2>Watch time by channel</h2></div>
-        <div class="hbar-list" id="channel-watch-bars"></div>
-      </section>
-      <section class="card">
-        <div class="card-head"><h2>Sponsor time skipped</h2></div>
-        <div class="pie-wrap">
-          <svg class="pie" id="skip-pie" viewBox="0 0 120 120" aria-hidden="true"></svg>
-          <div class="pie-legend" id="pie-legend"></div>
-        </div>
-      </section>
+      <p class="range-error" id="range-error" role="status"></p>
     </div>
 
-    <section class="card" id="categories" aria-labelledby="category-title">
-      <div class="card-head">
-        <h2 id="category-title">Categories</h2>
-        <span class="card-hint">In this range</span>
-      </div>
-      <div class="hbar-list" id="category-bars"></div>
-      <details class="category-editor">
-        <summary>Sort channels into categories</summary>
-        <div class="category-list" id="category-list"></div>
-      </details>
+    <section class="card stats" aria-label="Totals for this range">
+      <div><h2>Watched</h2><strong id="stat-watched"></strong></div>
+      <div><h2>Time saved</h2><strong id="stat-saved"></strong><small id="stat-saved-sub"></small></div>
+      <div><h2>Videos</h2><strong id="stat-videos"></strong></div>
+      <div><h2>Channels</h2><strong id="stat-channels"></strong></div>
+      <div><h2>Data used</h2><strong id="stat-data"></strong><small>Estimate, about ±20%</small></div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>Channel breakdown</h2></div>
-      <div class="table-wrap">
-        <table class="channel-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Channel</th>
-              <th class="num">Watched</th>
-              <th class="num">Saved</th>
-              <th class="num">Videos</th>
-              <th class="num">Avg / video</th>
-              <th class="num">Data (est.)</th>
-            </tr>
-          </thead>
-          <tbody id="channel-table-body">
-          </tbody>
-        </table>
-      </div>
-      <p class="empty" id="table-empty" hidden>No activity in this range yet. Watch some YouTube and skip sponsors to fill this in.</p>
-    </section>
-
-    <section class="card" id="videos">
       <div class="card-head">
-        <h2>Top videos</h2>
-        <span class="card-hint">Most watched in this range</span>
+        <h2 id="trend-title"></h2>
+        <p class="legend"><span><i class="watched"></i>Watched</span><span id="legend-saved"><i class="saved"></i>Saved</span></p>
       </div>
-      <div class="table-wrap">
-        <table class="channel-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Video</th>
-              <th>Channel</th>
-              <th class="num">Watched</th>
-              <th class="num">Saved</th>
-            </tr>
-          </thead>
-          <tbody id="video-table-body">
-          </tbody>
+      <div class="trend" id="trend-chart" role="img"></div>
+    </section>
+
+    <div class="grid thirds">
+      <section class="card">
+        <div class="card-head"><h2>Top channels</h2></div>
+        <div id="channel-bars"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Sponsor time skipped</h2></div>
+        <div id="skip-bars"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Categories</h2></div>
+        <div id="category-bars"></div>
+        <details>
+          <summary>Sort channels into categories</summary>
+          <div class="category-list" id="category-list"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="grid wide-left">
+      <section class="card">
+        <div class="card-head"><h2>Your year</h2><p id="streak-text"></p></div>
+        <div class="scroll-x" id="year-scroll" tabindex="0" role="region" aria-label="Year of watch time">
+          <div class="year" id="year" role="img" aria-label="Watch time for each day of the past year"></div>
+        </div>
+        <p class="legend scale">Less<i class="heat"></i><i class="heat l1"></i><i class="heat l2"></i><i class="heat l3"></i><i class="heat l4"></i>More</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>When you watch</h2><p id="hour-peak"></p></div>
+        <div class="hours" id="hours" role="img" aria-label="Watch time by weekday and hour over the last 90 days"></div>
+      </section>
+    </div>
+
+    <div class="grid wide-left">
+      <section class="card">
+        <div class="card-head"><h2>Top videos</h2><p>Most watched in this range</p></div>
+        <table>
+          <thead><tr><th>Video</th><th class="num">Watched</th><th class="num">Skipped</th></tr></thead>
+          <tbody id="video-rows"></tbody>
+        </table>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 id="search-title">Search history</h2></div>
+        <input id="history-search" type="search" placeholder="Video title or channel" autocomplete="off" aria-labelledby="search-title">
+        <p class="empty" id="search-note" role="status"></p>
+        <ul class="results" id="search-results"></ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Channel breakdown</h2></div>
+      <div class="scroll-x" tabindex="0" role="region" aria-label="Channel breakdown">
+        <table>
+          <thead><tr>
+            <th>Channel</th><th class="num">Watched</th><th class="num">Skipped</th><th class="num">Videos</th>
+            <th class="num">Average per video</th><th class="num">Data (estimate)</th>
+          </tr></thead>
+          <tbody id="channel-rows"></tbody>
         </table>
       </div>
-      <p class="empty" id="video-table-empty" hidden>No videos recorded in this range yet.</p>
     </section>
+  </main>
 
-    <section class="card" id="history" aria-labelledby="search-title">
-      <div class="card-head"><h2 id="search-title">Search history</h2></div>
-      <input class="history-search" id="history-search" type="search" placeholder="Search by video title or channel" autocomplete="off">
-      <ul class="search-results" id="search-results"></ul>
-      <p class="empty" id="search-empty" hidden></p>
-    </section>
-    </main>
+  <dialog class="drawer" id="settings-panel" aria-labelledby="settings-title">
+    <div class="drawer-head">
+      <h2 id="settings-title">Settings</h2>
+      <p id="settings-status" role="status"></p>
+      <button class="btn" id="btn-settings-close" type="button">Close</button>
     </div>
-  </div>
+    <div id="settings-groups"></div>
+    <label class="setting"><span>Keep history<small>Older days are deleted automatically</small></span>
+      <select id="retention-select">
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+        <option value="180">180 days</option>
+        <option value="0">Forever</option>
+      </select>
+    </label>
+  </dialog>
 
-  <script src="shared/select.js"></script>
-  <script src="settings.js"></script>
-  <script src="analytics.js"></script>
-  <script src="insights.js"></script>
+  <dialog class="confirm" id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Reset analytics?</h2>
+      <p id="reset-detail"></p>
+      <div>
+        <button class="btn" value="" autofocus>Cancel</button>
+        <button class="btn danger" value="reset">Reset analytics</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="shared/common.js"></script>
+  <script type="module" src="analytics.js"></script>
 </body>
 </html>

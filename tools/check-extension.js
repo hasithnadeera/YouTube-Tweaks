@@ -20,7 +20,9 @@ function walk(dir) {
 }
 for (const file of walk(root)) {
   if (file.endsWith('.js')) {
-    const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+    const isModule = /^(import|export) /m.test(fs.readFileSync(file, 'utf8'));
+    const result = spawnSync(process.execPath, isModule ? ['--input-type=module', '--check'] : ['--check', file],
+      { encoding: 'utf8', input: isModule ? fs.readFileSync(file) : undefined });
     assert.equal(result.status, 0, result.stderr);
   }
   if (file.endsWith('.html')) {
@@ -31,6 +33,12 @@ for (const file of walk(root)) {
       assert(fs.existsSync(path.resolve(path.dirname(file), ref)), 'Missing HTML resource: ' + ref);
     }
     assert(!/<script[^>]+src=["']https?:/i.test(html), 'Remote script');
+    // Every id the dashboard scripts look up must be in the page.
+    for (const name of ['analytics.js', 'insights.js', 'settings.js', 'shared/ui.js']) {
+      for (const [, id] of fs.readFileSync(path.join(root, name), 'utf8').matchAll(/\$\('([\w-]+)'\)/g)) {
+        assert(html.includes(`id="${id}"`), `${name} uses #${id}, which is not in ${path.basename(file)}`);
+      }
+    }
   }
 }
 for (const size of [16,32,48,128]) {
